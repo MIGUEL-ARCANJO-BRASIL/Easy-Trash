@@ -6,7 +6,7 @@ interface UserProfile {
   id: string
   name: string
   cpf: string
-  role: 'resident' | 'operator'
+  role: 'resident' | 'operator' | 'employee' | 'admin'
   points_total: number
 }
 

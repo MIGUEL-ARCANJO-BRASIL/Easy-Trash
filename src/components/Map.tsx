@@ -4,18 +4,25 @@ import L from 'leaflet'
 import { Navigation, RefreshCw, LocateFixed } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 
-// Corrigindo o problema dos ícones do Leaflet
-import markerIcon from 'leaflet/dist/images/marker-icon.png'
-import markerShadow from 'leaflet/dist/images/marker-shadow.png'
-
-const DefaultIcon = L.icon({
-  iconUrl: markerIcon,
-  shadowUrl: markerShadow,
-  iconSize: [25, 41],
-  iconAnchor: [12, 41]
+// Ícones premium customizados para Ecopontos e Localização do Usuário
+const EcopontoIcon = L.divIcon({
+  className: 'bg-transparent border-none',
+  html: `<div class="w-8 h-8 bg-emerald-500 rounded-full border-4 border-white shadow-lg flex items-center justify-center text-white hover:scale-110 transition-transform duration-300">
+           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 9.8a7 7 0 0 1-9 8.2Z"/><path d="M9 22v-4h4"/></svg>
+         </div>`,
+  iconSize: [32, 32],
+  iconAnchor: [16, 32]
 })
 
-L.Marker.prototype.options.icon = DefaultIcon
+const UserLocationIcon = L.divIcon({
+  className: 'bg-transparent border-none',
+  html: `<div class="relative flex items-center justify-center w-8 h-8">
+           <div class="absolute w-6 h-6 bg-blue-500/40 rounded-full animate-ping"></div>
+           <div class="relative w-4 h-4 bg-blue-600 rounded-full border-2 border-white shadow-md"></div>
+         </div>`,
+  iconSize: [32, 32],
+  iconAnchor: [16, 16]
+})
 
 interface CollectionPoint {
   id: string
@@ -144,7 +151,7 @@ export const CollectionMap: React.FC<MapProps> = ({ externalPoints, forcedCenter
         />
 
         {userPosition && (
-          <Marker position={userPosition}>
+          <Marker position={userPosition} icon={UserLocationIcon}>
             <Popup>Você está aqui</Popup>
           </Marker>
         )}
@@ -153,6 +160,7 @@ export const CollectionMap: React.FC<MapProps> = ({ externalPoints, forcedCenter
           <Marker 
             key={point.id} 
             position={[point.latitude, point.longitude]}
+            icon={EcopontoIcon}
             eventHandlers={{
               click: () => {
                 if (onPointSelect) onPointSelect(point)

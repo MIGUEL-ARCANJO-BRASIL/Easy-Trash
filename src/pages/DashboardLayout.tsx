@@ -1,6 +1,7 @@
 import React from 'react'
 import { Outlet, Navigate, useLocation } from 'react-router-dom'
 import { BottomNav } from '../components/BottomNav'
+import { Sidebar } from '../components/Sidebar'
 import { useAuth } from '../context/AuthContext'
 import { AnimatePresence, motion } from 'framer-motion'
 
@@ -21,8 +22,9 @@ export const DashboardLayout: React.FC = () => {
   }
 
   return (
-    <div className="bg-slate-50 min-h-screen flex flex-col">
-      <main className="flex-1 pb-24 relative">
+    <div className="bg-slate-50 min-h-screen flex flex-col md:flex-row md:h-screen md:overflow-hidden">
+      <Sidebar />
+      <main className="flex-1 pb-24 md:pb-0 relative md:h-screen md:overflow-y-auto">
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}
