@@ -24,6 +24,25 @@ export const ReportsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedMaterial, setSelectedMaterial] = useState('all')
 
+  const [pointsConfig, setPointsConfig] = useState({
+    plastic: 10,
+    metal: 25,
+    paper: 5,
+    glass: 15,
+    customDefault: 15
+  })
+
+  useEffect(() => {
+    const savedConfig = localStorage.getItem('easy_life_points_config')
+    if (savedConfig) {
+      try {
+        setPointsConfig(JSON.parse(savedConfig))
+      } catch (e) {
+        console.error('Erro ao ler easy_life_points_config em relatórios:', e)
+      }
+    }
+  }, [])
+
   const fetchValidatedTransactions = async () => {
     if (!user) return
     setLoading(true)
@@ -77,11 +96,11 @@ export const ReportsPage: React.FC = () => {
   // Função para calcular o peso estimado em Kg
   const getEstimatedWeight = (type: string, points: number) => {
     switch (type) {
-      case 'plastic': return points / 10
-      case 'metal': return points / 25
-      case 'paper': return points / 5
-      case 'glass': return points / 15
-      default: return 0
+      case 'plastic': return points / pointsConfig.plastic
+      case 'metal': return points / pointsConfig.metal
+      case 'paper': return points / pointsConfig.paper
+      case 'glass': return points / pointsConfig.glass
+      default: return points / pointsConfig.customDefault // Fallback para materiais customizados
     }
   }
 

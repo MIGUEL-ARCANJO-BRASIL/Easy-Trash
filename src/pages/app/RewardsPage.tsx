@@ -459,11 +459,45 @@ const QRScannerDialog: React.FC<{
               </button>
             </div>
 
-            <div id="scanner-container" ref={scannerRef} className="w-full aspect-square rounded-xl overflow-hidden bg-slate-100"></div>
+            <div id="scanner-container" ref={scannerRef} className="w-full aspect-square rounded-xl overflow-hidden bg-slate-100 mb-4"></div>
 
-            <p className="text-sm text-slate-500 text-center mt-4">
+            <p className="text-sm text-slate-500 text-center mb-4 font-medium">
               Posicione o QR Code do residente no centro da câmera
             </p>
+
+            <div className="w-full h-px bg-slate-100 my-4"></div>
+
+            {/* Alternativa para Testes no PC */}
+            <div className="flex flex-col gap-2">
+              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest pl-1">Ou insira o UUID do Residente </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  placeholder="Cole o ID/UUID do morador..."
+                  id="pc-uuid-input"
+                  className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-700 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white transition-all"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      const inputVal = (document.getElementById('pc-uuid-input') as HTMLInputElement)?.value
+                      if (inputVal) {
+                        onScan(inputVal)
+                      }
+                    }
+                  }}
+                />
+                <button
+                  onClick={() => {
+                    const inputVal = (document.getElementById('pc-uuid-input') as HTMLInputElement)?.value
+                    if (inputVal) {
+                      onScan(inputVal)
+                    }
+                  }}
+                  className="px-4 py-2 bg-emerald-50 text-[#10b981] hover:bg-emerald-100 rounded-xl text-xs font-black uppercase tracking-wider transition-all active:scale-95 border border-emerald-100/50"
+                >
+                  Validar
+                </button>
+              </div>
+            </div>
           </motion.div>
         </motion.div>
       )}
@@ -478,15 +512,103 @@ const AddPointsDialog: React.FC<{
   onSubmit: (userId: string, points: number, materialType: string) => void
   userName: string
   userId: string
-}> = ({ isOpen, onClose, onSubmit, userName, userId }) => {
+  pointsConfig: {
+    plastic: number
+    metal: number
+    paper: number
+    glass: number
+    customDefault: number
+  }
+}> = ({ isOpen, onClose, onSubmit, userName, userId, pointsConfig }) => {
   const [selectedMaterial, setSelectedMaterial] = useState<string | null>(null)
   const [weight, setWeight] = useState<number>(1)
+  const [customMaterials, setCustomMaterials] = useState<any[]>([])
+
+  useEffect(() => {
+    if (isOpen) {
+      const fetchCustomMaterials = async () => {
+        try {
+          const { data, error } = await supabase.from('collection_points').select('materials')
+          if (error) throw error
+          if (data) {
+            const allMaterialsSet = new Set<string>()
+            data.forEach(item => {
+              if (item.materials) {
+                if (Array.isArray(item.materials)) {
+                  item.materials.forEach((m: string) => {
+                    if (m) {
+                      const trimmed = m.trim()
+                      if (trimmed) {
+                        const capitalized = trimmed.charAt(0).toUpperCase() + trimmed.slice(1)
+                        allMaterialsSet.add(capitalized)
+                      }
+                    }
+                  })
+                } else if (typeof item.materials === 'string') {
+                  try {
+                    const parsed = JSON.parse(item.materials)
+                    if (Array.isArray(parsed)) {
+                      parsed.forEach((m: string) => {
+                        if (m) {
+                          const trimmed = m.trim()
+                          if (trimmed) {
+                            const capitalized = trimmed.charAt(0).toUpperCase() + trimmed.slice(1)
+                            allMaterialsSet.add(capitalized)
+                          }
+                        }
+                      })
+                    } else {
+                      const trimmed = item.materials.trim()
+                      if (trimmed) {
+                        const capitalized = trimmed.charAt(0).toUpperCase() + trimmed.slice(1)
+                        allMaterialsSet.add(capitalized)
+                      }
+                    }
+                  } catch (e) {
+                    item.materials.split(',').forEach((m: string) => {
+                      if (m) {
+                        const trimmed = m.trim()
+                        if (trimmed) {
+                          const capitalized = trimmed.charAt(0).toUpperCase() + trimmed.slice(1)
+                          allMaterialsSet.add(capitalized)
+                        }
+                      }
+                    })
+                  }
+                }
+              }
+            })
+
+            const standardNames = ['Plástico', 'Papel', 'Vidro', 'Metal', 'Papel/Papelão', 'Metal/Alumínio', 'Outro...', 'Outro', 'outro']
+            const customOnes = Array.from(allMaterialsSet).filter(m => {
+              return m && !standardNames.some(std => std.toLowerCase() === m.toLowerCase())
+            })
+
+            const mappedCustoms = customOnes.map(m => ({
+              id: m,
+              name: m,
+              pointsPerKg: pointsConfig.customDefault,
+              icon: Package,
+              color: 'text-amber-600',
+              bg: 'bg-amber-50'
+            }))
+
+            setCustomMaterials(mappedCustoms)
+          }
+        } catch (err) {
+          console.error("Erro ao buscar materiais customizados:", err)
+        }
+      }
+      fetchCustomMaterials()
+    }
+  }, [isOpen])
 
   const materialTypes = [
-    { id: 'plastic', name: 'Plástico', pointsPerKg: 10, icon: Package, color: 'text-blue-600', bg: 'bg-blue-50' },
-    { id: 'metal', name: 'Metal/Alumínio', pointsPerKg: 25, icon: Box, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { id: 'paper', name: 'Papel/Papelão', pointsPerKg: 5, icon: Newspaper, color: 'text-orange-600', bg: 'bg-orange-50' },
-    { id: 'glass', name: 'Vidro', pointsPerKg: 15, icon: Beer, color: 'text-purple-600', bg: 'bg-purple-50' },
+    { id: 'plastic', name: 'Plástico', pointsPerKg: pointsConfig.plastic, icon: Package, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { id: 'metal', name: 'Metal/Alumínio', pointsPerKg: pointsConfig.metal, icon: Box, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { id: 'paper', name: 'Papel/Papelão', pointsPerKg: pointsConfig.paper, icon: Newspaper, color: 'text-orange-600', bg: 'bg-orange-50' },
+    { id: 'glass', name: 'Vidro', pointsPerKg: pointsConfig.glass, icon: Beer, color: 'text-purple-600', bg: 'bg-purple-50' },
+    ...customMaterials.map(m => ({ ...m, pointsPerKg: pointsConfig.customDefault }))
   ]
 
   const selectedMaterialData = materialTypes.find(m => m.id === selectedMaterial)
@@ -497,7 +619,7 @@ const AddPointsDialog: React.FC<{
 
     // 1. Fechar o modal instantaneamente para feedback ultra rápido
     handleClose()
-    
+
     // 2. Disparar a adição no banco em segundo plano (sem travar a tela do operador)
     onSubmit(userId, totalPoints, selectedMaterial)
   }
@@ -623,6 +745,30 @@ export const RewardsPage: React.FC = () => {
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null)
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [loadingTransactions, setLoadingTransactions] = useState(false)
+
+  // Configuração customizável de pontos por Kg
+  const [showConfigModal, setShowConfigModal] = useState(false)
+  const [pointsConfig, setPointsConfig] = useState({
+    plastic: 10,
+    metal: 25,
+    paper: 5,
+    glass: 15,
+    customDefault: 15
+  })
+  const [tempConfig, setTempConfig] = useState(pointsConfig)
+
+  useEffect(() => {
+    const savedConfig = localStorage.getItem('easy_life_points_config')
+    if (savedConfig) {
+      try {
+        const parsed = JSON.parse(savedConfig)
+        setPointsConfig(parsed)
+        setTempConfig(parsed)
+      } catch (e) {
+        console.error('Erro ao ler easy_life_points_config:', e)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -1003,17 +1149,26 @@ export const RewardsPage: React.FC = () => {
             </motion.div>
 
             <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-slate-100">
-              <div className="flex items-center gap-2 mb-6">
-                <Award className="text-emerald-500" size={20} />
-                <h3 className="font-bold text-slate-800">Tabela de Conversão</h3>
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-2">
+                  <Award className="text-emerald-500" size={20} />
+                  <h3 className="font-bold text-slate-800">Tabela de Conversão</h3>
+                </div>
+                <button
+                  onClick={() => setShowConfigModal(true)}
+                  className="flex items-center gap-1 text-[10px] font-black text-emerald-600 hover:text-[#059669] uppercase tracking-widest bg-emerald-50 hover:bg-emerald-100/80 px-3 py-2 rounded-xl transition-all cursor-pointer border border-emerald-100/50"
+                >
+                  <span>⚙️ Configurar</span>
+                </button>
               </div>
 
               <div className="space-y-4">
                 {[
-                  { label: 'Plástico', value: '10 pts/kg', color: 'bg-blue-50 text-blue-600' },
-                  { label: 'Metal / Alumínio', value: '25 pts/kg', color: 'bg-emerald-50 text-emerald-600' },
-                  { label: 'Papel / Papelão', value: '05 pts/kg', color: 'bg-orange-50 text-orange-600' },
-                  { label: 'Vidro', value: '15 pts/kg', color: 'bg-purple-50 text-purple-600' },
+                  { label: 'Plástico', value: `${pointsConfig.plastic} pts/kg`, color: 'bg-blue-50 text-blue-600' },
+                  { label: 'Metal / Alumínio', value: `${pointsConfig.metal} pts/kg`, color: 'bg-emerald-50 text-emerald-600' },
+                  { label: 'Papel / Papelão', value: `${String(pointsConfig.paper).padStart(2, '0')} pts/kg`, color: 'bg-orange-50 text-orange-600' },
+                  { label: 'Vidro', value: `${pointsConfig.glass} pts/kg`, color: 'bg-purple-50 text-purple-600' },
+                  { label: 'Outros (Customizados)', value: `${pointsConfig.customDefault} pts/kg`, color: 'bg-amber-50 text-amber-600' },
                 ].map((item, i) => (
                   <div key={i} className="flex items-center justify-between p-3 hover:bg-slate-50 rounded-xl transition-colors">
                     <div className="flex items-center gap-3">
@@ -1040,6 +1195,7 @@ export const RewardsPage: React.FC = () => {
           onSubmit={handleAddPoints}
           userName={selectedUser?.name || ''}
           userId={selectedUser?.id || ''}
+          pointsConfig={pointsConfig}
         />
 
         <AnimatePresence>
@@ -1049,6 +1205,120 @@ export const RewardsPage: React.FC = () => {
               type={notification.type}
               onClose={() => setNotification(null)}
             />
+          )}
+        </AnimatePresence>
+
+        {/* Modal de Configuração de Pontos */}
+        <AnimatePresence>
+          {showConfigModal && (
+            <>
+              {/* Backdrop */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setShowConfigModal(false)}
+                className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
+              />
+
+              {/* Modal Container */}
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                transition={{ type: "spring", duration: 0.4 }}
+                className="fixed inset-x-4 bottom-4 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:left-1/2 md:-translate-x-1/2 z-50 bg-white rounded-3xl md:rounded-[2.5rem] shadow-2xl p-6 md:p-8 max-w-md w-full border border-slate-100 flex flex-col"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex justify-between items-center mb-6">
+                  <div>
+                    <h3 className="text-xl font-black text-slate-800 tracking-tight">Configurar Pontuação</h3>
+                    <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mt-0.5">Definir pontos por Kg</p>
+                  </div>
+                  <button onClick={() => setShowConfigModal(false)} className="p-1 hover:bg-slate-100 rounded-full transition-colors">
+                    <X size={20} className="text-slate-500" />
+                  </button>
+                </div>
+
+                <div className="space-y-3.5 mb-8">
+                  {[
+                    { key: 'plastic', label: 'Plástico', icon: Package, color: 'text-blue-600', bg: 'bg-blue-50', border: 'border-blue-100', hoverBg: 'hover:bg-blue-100/50' },
+                    { key: 'metal', label: 'Metal / Alumínio', icon: Box, color: 'text-emerald-600', bg: 'bg-emerald-50', border: 'border-emerald-100', hoverBg: 'hover:bg-emerald-100/50' },
+                    { key: 'paper', label: 'Papel / Papelão', icon: Newspaper, color: 'text-orange-600', bg: 'bg-orange-50', border: 'border-orange-100', hoverBg: 'hover:bg-orange-100/50' },
+                    { key: 'glass', label: 'Vidro', icon: Beer, color: 'text-purple-600', bg: 'bg-purple-50', border: 'border-purple-100', hoverBg: 'hover:bg-purple-100/50' },
+                    { key: 'customDefault', label: 'Outros / Custom', icon: Coins, color: 'text-amber-600', bg: 'bg-amber-50', border: 'border-amber-100', hoverBg: 'hover:bg-amber-100/50' },
+                  ].map((item) => {
+                    const Icon = item.icon
+                    const val = (tempConfig as any)[item.key]
+                    return (
+                      <div key={item.key} className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-100/80 rounded-2xl hover:bg-slate-100/30 transition-all duration-300">
+                        {/* Info Badge */}
+                        <div className="flex items-center gap-3">
+                          <div className={`p-2.5 rounded-xl ${item.bg} ${item.color} border ${item.border} flex items-center justify-center shadow-sm`}>
+                            <Icon size={18} />
+                          </div>
+                          <div>
+                            <span className="text-xs font-black text-slate-800 tracking-tight">{item.label}</span>
+                            <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">Pontos por Kg</p>
+                          </div>
+                        </div>
+
+                        {/* Stepper Controls */}
+                        <div className="flex items-center gap-1.5 bg-white border border-slate-200/80 rounded-xl p-1 shadow-sm">
+                          <button
+                            type="button"
+                            onClick={() => setTempConfig({ ...tempConfig, [item.key]: Math.max(1, val - 1) })}
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black text-slate-500 hover:text-slate-700 transition-colors ${item.hoverBg} active:scale-90`}
+                          >
+                            -
+                          </button>
+
+                          <div className="flex items-center gap-0.5 px-1.5">
+                            <input
+                              type="number"
+                              value={val}
+                              onChange={(e) => setTempConfig({ ...tempConfig, [item.key]: Math.max(1, parseInt(e.target.value) || 1) })}
+                              className="w-8 text-center font-black text-xs text-slate-800 focus:outline-none bg-transparent select-all"
+                            />
+                            <span className="text-[10px] font-black text-slate-400">pts</span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setTempConfig({ ...tempConfig, [item.key]: val + 1 })}
+                            className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black text-slate-500 hover:text-slate-700 transition-colors ${item.hoverBg} active:scale-90`}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setShowConfigModal(false)}
+                    className="flex-1 py-4 bg-slate-50 hover:bg-slate-100 text-slate-500 font-black text-xs uppercase tracking-wider rounded-2xl transition-all active:scale-[0.98]"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      localStorage.setItem('easy_life_points_config', JSON.stringify(tempConfig))
+                      setPointsConfig(tempConfig)
+                      setShowConfigModal(false)
+                      showNotification('Configuração de pontuação salva com sucesso! 🎉', 'success')
+                    }}
+                    className="flex-1 py-4 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider rounded-2xl transition-all shadow-lg shadow-emerald-500/20 active:scale-[0.98]"
+                  >
+                    Salvar
+                  </button>
+                </div>
+              </motion.div>
+            </>
           )}
         </AnimatePresence>
       </>
@@ -1063,13 +1333,13 @@ export const RewardsPage: React.FC = () => {
       <div className="min-h-screen bg-slate-50 pb-24 pt-8 px-6 font-sans">
         <div className="max-w-md mx-auto">
           <header className="mb-8 relative z-10">
-            <motion.h1 
-              initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} 
+            <motion.h1
+              initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}
               className="text-3xl font-extrabold text-slate-900 tracking-tight"
             >
               Suas <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#10b981] to-teal-500">Conquistas</span>
             </motion.h1>
-            <motion.p 
+            <motion.p
               initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 }}
               className="text-slate-500 text-sm mt-1"
             >
@@ -1095,7 +1365,7 @@ export const RewardsPage: React.FC = () => {
                 <div className="text-right">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-100">Saldo Total</span>
                   <div className="flex items-baseline gap-1 justify-end">
-                    <motion.h2 
+                    <motion.h2
                       initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', delay: 0.2 }}
                       className="text-5xl font-black drop-shadow-md tracking-tighter"
                     >
@@ -1124,12 +1394,13 @@ export const RewardsPage: React.FC = () => {
 
             <div className="space-y-4">
               {[
-                { label: 'Plástico', value: '10 pts/kg', color: 'bg-blue-50 text-blue-600' },
-                { label: 'Metal / Alumínio', value: '25 pts/kg', color: 'bg-emerald-50 text-emerald-600' },
-                { label: 'Papel / Papelão', value: '05 pts/kg', color: 'bg-orange-50 text-orange-600' },
-                { label: 'Vidro', value: '15 pts/kg', color: 'bg-purple-50 text-purple-600' },
+                { label: 'Plástico', value: `${pointsConfig.plastic} pts/kg`, color: 'bg-blue-50 text-blue-600' },
+                { label: 'Metal / Alumínio', value: `${pointsConfig.metal} pts/kg`, color: 'bg-emerald-50 text-emerald-600' },
+                { label: 'Papel / Papelão', value: `${String(pointsConfig.paper).padStart(2, '0')} pts/kg`, color: 'bg-orange-50 text-orange-600' },
+                { label: 'Vidro', value: `${pointsConfig.glass} pts/kg`, color: 'bg-purple-50 text-purple-600' },
+                { label: 'Outros (Customizados)', value: `${pointsConfig.customDefault} pts/kg`, color: 'bg-amber-50 text-amber-600' },
               ].map((item, i) => (
-                <div key={i} className="flex items-center justify-between p-3 hover:bg-slate-50 rounded-xl transition-colors group">
+                <div key={i} className="flex items-center justify-between p-3 hover:bg-slate-50 rounded-xl transition-colors group border-b border-slate-50 last:border-0 pb-3 last:pb-0">
                   <div className="flex items-center gap-3">
                     <div className={`w-2 h-2 rounded-full ${item.color.split(' ')[0]}`}></div>
                     <span className="text-sm font-bold text-slate-700">{item.label}</span>
