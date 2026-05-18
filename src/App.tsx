@@ -10,6 +10,7 @@ import { DashboardLayout } from './pages/DashboardLayout'
 import { MapPage } from './pages/app/MapPage'
 import { RewardsPage } from './pages/app/RewardsPage'
 import { ProfilePage } from './pages/app/ProfilePage'
+import { ReportsPage } from './pages/app/ReportsPage'
 
 function AppRoutes() {
   const { user, loading } = useAuth()
@@ -38,6 +39,7 @@ function AppRoutes() {
           <Route path="mapa" element={<MapPage />} />
           <Route path="recompensas" element={<RewardsPage />} />
           <Route path="perfil" element={<ProfilePage />} />
+          <Route path="relatorios" element={<ReportsPage />} />
         </Route>
       </Routes>
     </AnimatePresence>

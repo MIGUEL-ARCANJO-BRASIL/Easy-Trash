@@ -12,6 +12,7 @@ interface Point {
   longitude: number
   materials: string[]
   cep?: string
+  opening_hours?: string
 }
 export const MapPage: React.FC = () => {
   const { profile } = useAuth()
@@ -32,7 +33,8 @@ export const MapPage: React.FC = () => {
   const [districtName, setDistrictName] = useState('')
   const [cityName, setCityName] = useState('')
   const [stateName, setStateName] = useState('')
-  const [newPointHours, setNewPointHours] = useState('08:00 - 17:00')
+  const [newPointStartHour, setNewPointStartHour] = useState('08:00')
+  const [newPointEndHour, setNewPointEndHour] = useState('17:00')
   const [newPointMaterials, setNewPointMaterials] = useState<string[]>([])
   const [newPointLat, setNewPointLat] = useState<number | null>(null)
   const [newPointLng, setNewPointLng] = useState<number | null>(null)
@@ -47,6 +49,7 @@ export const MapPage: React.FC = () => {
   const [editingPoint, setEditingPoint] = useState<any | null>(null)
   const [deletingPoint, setDeletingPoint] = useState<any | null>(null)
   const [toastMessage, setToastMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null)
+  const [showManualCoords, setShowManualCoords] = useState(false)
 
   const showToast = (text: string, type: 'success' | 'error' = 'success') => {
     setToastMessage({ text, type })
@@ -99,13 +102,15 @@ export const MapPage: React.FC = () => {
     setDistrictName('')
     setCityName('')
     setStateName('')
-    setNewPointHours('08:00 - 17:00')
+    setNewPointStartHour('08:00')
+    setNewPointEndHour('17:00')
     setNewPointMaterials([])
     setNewPointLat(null)
     setNewPointLng(null)
     setShowCustomMaterialInput(false)
     setCustomMaterialText('')
     setEditingPoint(null)
+    setShowManualCoords(false)
   }
 
   const handleToggleMenu = (e: React.MouseEvent, pointId: string) => {
@@ -119,7 +124,10 @@ export const MapPage: React.FC = () => {
     setEditingPoint(p)
 
     setNewPointName(p.name)
-    setNewPointHours(p.opening_hours || '08:00 - 17:00')
+    const hours = p.opening_hours || '08:00 - 17:00'
+    const hoursParts = hours.split(' - ')
+    setNewPointStartHour(hoursParts[0] || '08:00')
+    setNewPointEndHour(hoursParts[1] || '17:00')
 
     // Parse do endereço estruturado
     // Formato esperado: "Avenida Margarita, 9360 - Nova Cidade - Manaus/AM"
@@ -326,7 +334,7 @@ export const MapPage: React.FC = () => {
             latitude: lat,
             longitude: lng,
             materials: finalMaterials,
-            opening_hours: newPointHours,
+            opening_hours: `${newPointStartHour} - ${newPointEndHour}`,
             cep: newPointCep
           })
           .eq('id', editingPoint.id)
@@ -342,7 +350,7 @@ export const MapPage: React.FC = () => {
             latitude: lat,
             longitude: lng,
             materials: finalMaterials,
-            opening_hours: newPointHours,
+            opening_hours: `${newPointStartHour} - ${newPointEndHour}`,
             cep: newPointCep
           } as any)
         }
@@ -357,7 +365,7 @@ export const MapPage: React.FC = () => {
               latitude: lat,
               longitude: lng,
               materials: finalMaterials,
-              opening_hours: newPointHours,
+              opening_hours: `${newPointStartHour} - ${newPointEndHour}`,
               cep: newPointCep
             }
           ])
@@ -556,7 +564,13 @@ export const MapPage: React.FC = () => {
                     </div>
                   </div>
                   <h4 className="font-bold text-slate-800 text-sm md:text-base mb-1 truncate group-hover:text-emerald-600 transition-colors">{p.name}</h4>
-                  <p className="text-xs text-slate-500 truncate mb-3">{p.address}</p>
+                  <p className="text-xs text-slate-500 truncate mb-1.5">{p.address}</p>
+                  
+                  {/* Horário de Funcionamento */}
+                  <div className="flex items-center gap-1.5 text-slate-400 mb-3 text-[11px] font-bold">
+                    <Clock size={12} className="text-[#10b981]" />
+                    <span>{p.opening_hours || '08:00 - 17:00'}</span>
+                  </div>
 
                   <div className="flex flex-wrap gap-1">
                     {p.materials.slice(0, 3).map((m: string, i: number) => (
@@ -634,11 +648,19 @@ export const MapPage: React.FC = () => {
                         <div className="flex-1 min-w-0 pr-6">
                           <h4 className="font-bold text-slate-800 text-sm mb-0.5 truncate">{p.name}</h4>
                           <p className="text-[11px] text-slate-500 truncate mb-1">{p.address}</p>
-                          <div className="flex items-center gap-1 text-emerald-600 mb-2">
-                            <Navigation size={10} />
-                            <span className="text-[10px] font-bold">
-                              {p.distance < 1 ? `${(p.distance * 1000).toFixed(0)} m` : `${p.distance.toFixed(1)} km`}
-                            </span>
+                          <div className="flex items-center gap-3 mb-2">
+                            <div className="flex items-center gap-1 text-emerald-600">
+                              <Navigation size={10} />
+                              <span className="text-[10px] font-bold">
+                                {p.distance < 1 ? `${(p.distance * 1000).toFixed(0)} m` : `${p.distance.toFixed(1)} km`}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1 text-slate-400">
+                              <Clock size={10} className="text-[#10b981]" />
+                              <span className="text-[10px] font-bold">
+                                {p.opening_hours || '08:00 - 17:00'}
+                              </span>
+                            </div>
                           </div>
                           <div className="flex flex-wrap gap-1">
                             {p.materials.slice(0, 3).map((m: string, i: number) => (
@@ -734,9 +756,15 @@ export const MapPage: React.FC = () => {
               <div className="flex justify-between items-start mb-6">
                 <div>
                   <h3 className="text-2xl font-black text-slate-900 leading-tight mb-1">{selectedPointData.name}</h3>
-                  <div className="flex items-center gap-1.5 text-slate-500">
-                    <MapPin size={14} className="text-emerald-500" />
-                    <p className="text-sm font-medium">{selectedPointData.address}</p>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex items-center gap-1.5 text-slate-500">
+                      <MapPin size={14} className="text-emerald-500 shrink-0" />
+                      <p className="text-sm font-medium">{selectedPointData.address}</p>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-slate-500">
+                      <Clock size={14} className="text-[#10b981] shrink-0" />
+                      <p className="text-sm font-bold text-slate-600">Funcionamento: <span className="text-slate-800">{selectedPointData.opening_hours || '08:00 - 17:00'}</span></p>
+                    </div>
                   </div>
                 </div>
                 <button
@@ -907,22 +935,86 @@ export const MapPage: React.FC = () => {
                       Coordenadas ativas: {newPointLat.toFixed(5)}, {newPointLng?.toFixed(5)}
                     </span>
                   )}
+                  
+                  <button
+                    type="button"
+                    onClick={() => setShowManualCoords(!showManualCoords)}
+                    className="text-[10px] text-emerald-600 hover:text-emerald-700 font-black uppercase tracking-wide flex items-center gap-1 pl-1 transition-all self-start mt-1 cursor-pointer"
+                  >
+                    <span>⚙️ Ajustar coordenadas manualmente</span>
+                  </button>
+
+                  <AnimatePresence>
+                    {showManualCoords && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="overflow-hidden bg-slate-50 border border-slate-200/60 p-4 rounded-2xl flex flex-col gap-3 mt-2"
+                      >
+                        <p className="text-[10px] font-bold text-slate-400 leading-relaxed uppercase tracking-wider">
+                          As coordenadas são preenchidas automaticamente pelo CEP e número. Se a localização estiver incorreta no OpenStreetMap, você pode colar a latitude e longitude exatas copiadas do Google Maps abaixo:
+                        </p>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="flex flex-col gap-1">
+                            <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest pl-1">Latitude</label>
+                            <input
+                              type="number"
+                              step="any"
+                              value={newPointLat !== null ? newPointLat : ''}
+                              onChange={(e) => setNewPointLat(e.target.value ? parseFloat(e.target.value) : null)}
+                              placeholder="-3.0769"
+                              className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-emerald-500 transition-all"
+                            />
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest pl-1">Longitude</label>
+                            <input
+                              type="number"
+                              step="any"
+                              value={newPointLng !== null ? newPointLng : ''}
+                              onChange={(e) => setNewPointLng(e.target.value ? parseFloat(e.target.value) : null)}
+                              placeholder="-59.9370"
+                              className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:border-emerald-500 transition-all"
+                            />
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
-                {/* Horário de Funcionamento */}
+                {/* Horário de Funcionamento (Abertura e Fechamento) */}
                 <div className="flex flex-col gap-1.5">
                   <label className="text-xs font-black text-slate-600 uppercase tracking-widest pl-1">Horário de Funcionamento</label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      required
-                      disabled={isSaving || saveSuccess}
-                      value={newPointHours}
-                      onChange={(e) => setNewPointHours(e.target.value)}
-                      placeholder="Ex: 08:00 - 17:00"
-                      className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 pl-10 text-sm font-bold text-slate-700 placeholder-slate-400 focus:outline-none focus:border-emerald-500 focus:bg-white transition-all disabled:opacity-50"
-                    />
-                    <Clock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <div className="grid grid-cols-2 gap-3">
+                    {/* Abertura */}
+                    <div className="relative">
+                      <input
+                        type="time"
+                        required
+                        disabled={isSaving || saveSuccess}
+                        value={newPointStartHour}
+                        onChange={(e) => setNewPointStartHour(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 pl-10 text-sm font-bold text-slate-700 focus:outline-none focus:border-emerald-500 focus:bg-white transition-all disabled:opacity-50"
+                      />
+                      <Clock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[9px] font-extrabold text-[#10b981] uppercase tracking-wide pointer-events-none">Abre</span>
+                    </div>
+
+                    {/* Fechamento */}
+                    <div className="relative">
+                      <input
+                        type="time"
+                        required
+                        disabled={isSaving || saveSuccess}
+                        value={newPointEndHour}
+                        onChange={(e) => setNewPointEndHour(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3.5 pl-10 text-sm font-bold text-slate-700 focus:outline-none focus:border-emerald-500 focus:bg-white transition-all disabled:opacity-50"
+                      />
+                      <Clock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                      <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[9px] font-extrabold text-red-400 uppercase tracking-wide pointer-events-none">Fecha</span>
+                    </div>
                   </div>
                 </div>
 

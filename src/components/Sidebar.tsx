@@ -1,5 +1,5 @@
 import React from 'react'
-import { Map, Gift, User, LogOut, Leaf } from 'lucide-react'
+import { Map, Gift, User, LogOut, Leaf, FileText, Globe } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
@@ -7,13 +7,19 @@ import { useAuth } from '../context/AuthContext'
 export const Sidebar: React.FC = () => {
   const location = useLocation()
   const navigate = useNavigate()
-  const { signOut } = useAuth()
+  const { signOut, profile } = useAuth()
+
+  const canManage = profile?.role === 'employee' || profile?.role === 'operator' || profile?.role === 'admin'
 
   const menuItems = [
     { id: 'mapa', label: 'Mapa de Coleta', icon: <Map size={20} />, path: '/app/mapa' },
     { id: 'recompensas', label: 'Ganhar', icon: <Gift size={20} />, path: '/app/recompensas' },
     { id: 'perfil', label: 'Meu Perfil', icon: <User size={20} />, path: '/app/perfil' },
   ]
+
+  if (canManage) {
+    menuItems.splice(2, 0, { id: 'relatorios', label: 'Relatórios', icon: <FileText size={20} />, path: '/app/relatorios' })
+  }
 
   const handleLogout = async () => {
     await signOut()
@@ -67,11 +73,20 @@ export const Sidebar: React.FC = () => {
       </div>
 
       {/* Footer / User Session */}
-      <div className="flex flex-col gap-4 border-t border-slate-50 pt-4">
+      <div className="flex flex-col gap-2 border-t border-slate-50 pt-4">
+        {/* Botão para Voltar ao Site institucional */}
+        <Link
+          to="/"
+          className="flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-all group w-full"
+        >
+          <Globe size={20} className="text-slate-400 transition-transform group-hover:scale-110 duration-300" />
+          <span>Voltar ao Site</span>
+        </Link>
 
+        {/* Botão de Sair */}
         <button
           onClick={handleLogout}
-          className="flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm text-red-500 hover:bg-red-50 transition-all group w-full"
+          className="flex items-center gap-3 px-4 py-3.5 rounded-2xl font-bold text-sm text-red-500 hover:bg-red-50 transition-all group w-full"
         >
           <LogOut size={20} className="text-red-400 transition-transform group-hover:translate-x-0.5 duration-300" />
           <span>Sair da Conta</span>

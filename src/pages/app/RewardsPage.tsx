@@ -481,7 +481,6 @@ const AddPointsDialog: React.FC<{
 }> = ({ isOpen, onClose, onSubmit, userName, userId }) => {
   const [selectedMaterial, setSelectedMaterial] = useState<string | null>(null)
   const [weight, setWeight] = useState<number>(1)
-  const [loading, setLoading] = useState(false)
 
   const materialTypes = [
     { id: 'plastic', name: 'Plástico', pointsPerKg: 10, icon: Package, color: 'text-blue-600', bg: 'bg-blue-50' },
@@ -493,13 +492,14 @@ const AddPointsDialog: React.FC<{
   const selectedMaterialData = materialTypes.find(m => m.id === selectedMaterial)
   const totalPoints = selectedMaterialData ? selectedMaterialData.pointsPerKg * weight : 0
 
-  const handleSubmit = async () => {
+  const handleSubmit = () => {
     if (!selectedMaterial || weight <= 0) return
 
-    setLoading(true)
-    await onSubmit(userId, totalPoints, selectedMaterial)
-    setLoading(false)
+    // 1. Fechar o modal instantaneamente para feedback ultra rápido
     handleClose()
+    
+    // 2. Disparar a adição no banco em segundo plano (sem travar a tela do operador)
+    onSubmit(userId, totalPoints, selectedMaterial)
   }
 
   const handleClose = () => {
@@ -596,10 +596,10 @@ const AddPointsDialog: React.FC<{
 
               <button
                 onClick={handleSubmit}
-                disabled={!selectedMaterial || loading}
+                disabled={!selectedMaterial}
                 className="w-full py-4 bg-[#10b981] hover:bg-[#059669] disabled:bg-slate-300 text-white font-bold rounded-xl transition-all"
               >
-                {loading ? 'Processando...' : 'Confirmar Entrega'}
+                Confirmar Entrega
               </button>
             </div>
           </motion.div>
