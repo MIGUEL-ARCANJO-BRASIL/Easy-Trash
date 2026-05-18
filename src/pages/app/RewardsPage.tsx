@@ -1211,14 +1211,14 @@ export const RewardsPage: React.FC = () => {
         {/* Modal de Configuração de Pontos */}
         <AnimatePresence>
           {showConfigModal && (
-            <>
+            <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 sm:p-6 md:p-10">
               {/* Backdrop */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setShowConfigModal(false)}
-                className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
+                className="fixed inset-0 bg-black/40 backdrop-blur-sm"
               />
 
               {/* Modal Container */}
@@ -1227,7 +1227,7 @@ export const RewardsPage: React.FC = () => {
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 20 }}
                 transition={{ type: "spring", duration: 0.4 }}
-                className="fixed inset-x-4 bottom-4 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:left-1/2 md:-translate-x-1/2 z-50 bg-white rounded-3xl md:rounded-[2.5rem] shadow-2xl p-6 md:p-8 max-w-md w-full border border-slate-100 flex flex-col"
+                className="relative bg-white rounded-3xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-8 w-full max-w-md border border-slate-100 flex flex-col my-auto z-10"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex justify-between items-center mb-6">
@@ -1251,20 +1251,20 @@ export const RewardsPage: React.FC = () => {
                     const Icon = item.icon
                     const val = (tempConfig as any)[item.key]
                     return (
-                      <div key={item.key} className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-100/80 rounded-2xl hover:bg-slate-100/30 transition-all duration-300">
+                      <div key={item.key} className={`flex items-center justify-between p-3.5 rounded-2xl border ${item.border} ${item.bg} transition-all`}>
                         {/* Info Badge */}
                         <div className="flex items-center gap-3">
-                          <div className={`p-2.5 rounded-xl ${item.bg} ${item.color} border ${item.border} flex items-center justify-center shadow-sm`}>
+                          <div className={`p-2.5 rounded-xl bg-white border ${item.border} shadow-sm ${item.color} flex items-center justify-center`}>
                             <Icon size={18} />
                           </div>
                           <div>
-                            <span className="text-xs font-black text-slate-800 tracking-tight">{item.label}</span>
-                            <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">Pontos por Kg</p>
+                            <span className="text-xs font-black text-slate-800 tracking-tight block leading-tight">{item.label}</span>
+                            <span className="text-[10px] font-bold text-slate-400">Pontos por Kg</span>
                           </div>
                         </div>
 
                         {/* Stepper Controls */}
-                        <div className="flex items-center gap-1.5 bg-white border border-slate-200/80 rounded-xl p-1 shadow-sm">
+                        <div className="flex items-center gap-1.5 bg-white border border-slate-100 rounded-xl p-1 shadow-sm">
                           <button
                             type="button"
                             onClick={() => setTempConfig({ ...tempConfig, [item.key]: Math.max(1, val - 1) })}
@@ -1273,7 +1273,7 @@ export const RewardsPage: React.FC = () => {
                             -
                           </button>
 
-                          <div className="flex items-center gap-0.5 px-1.5">
+                          <div className="flex items-center gap-0.5 px-1 min-w-[3rem] justify-center">
                             <input
                               type="number"
                               value={val}
@@ -1318,7 +1318,7 @@ export const RewardsPage: React.FC = () => {
                   </button>
                 </div>
               </motion.div>
-            </>
+            </div>
           )}
         </AnimatePresence>
       </>

@@ -185,7 +185,7 @@ export const Home: React.FC = () => {
               </div>
               <h2 className="text-4xl font-extrabold text-slate-900 mb-6 leading-tight">Quem <span className="text-[#10b981]">idealizou</span> este projeto?</h2>
               <p className="text-slate-600 mb-8 leading-relaxed">
-                Somos um grupo de estudantes do **5° período de Sistemas de Informação da Fametro**, em Manaus. O **Easy Life** nasceu do desejo de usar a tecnologia para combater a poluição nos nossos igarapés e rios, incentivando a reciclagem de forma prática e recompensadora para toda a comunidade manauara.
+                Somos um grupo de estudantes do 5° período de Sistemas de Informação da Fametro, em Manaus. O Easy Life nasceu do desejo de usar a tecnologia para combater a poluição nos nossos igarapés e rios, incentivando a reciclagem de forma prática e recompensadora para toda a comunidade manauara.
               </p>
               <div className="flex flex-wrap gap-4">
                 <div className="px-6 py-4 bg-slate-50 rounded-2xl border border-slate-100 flex-1"><h4 className="text-2xl font-bold text-slate-800">Inovação</h4><p className="text-xs text-slate-500 font-medium">Tecnologia Sustentável</p></div>

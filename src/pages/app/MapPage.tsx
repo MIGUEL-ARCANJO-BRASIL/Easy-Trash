@@ -814,7 +814,7 @@ export const MapPage: React.FC = () => {
       {/* Modal de Adicionar Ecoponto */}
       <AnimatePresence>
         {isAddModalOpen && (
-          <>
+          <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 sm:p-6 md:p-10">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -826,7 +826,7 @@ export const MapPage: React.FC = () => {
                   clearFormFields()
                 }
               }}
-              className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
+              className="fixed inset-0 bg-black/40 backdrop-blur-sm"
             />
 
             {/* Modal Container */}
@@ -835,7 +835,7 @@ export const MapPage: React.FC = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: "spring", duration: 0.5 }}
-              className="fixed inset-x-4 bottom-4 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:left-1/2 md:-translate-x-1/2 z-50 bg-white rounded-3xl md:rounded-[2.5rem] shadow-2xl p-6 md:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto custom-scrollbar border border-slate-100"
+              className="relative bg-white rounded-3xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-8 w-full max-w-lg border border-slate-100 flex flex-col my-auto z-10"
             >
               <div className="flex justify-between items-center mb-6">
                 <div>
@@ -1106,14 +1106,14 @@ export const MapPage: React.FC = () => {
                 </div>
               </form>
             </motion.div>
-          </>
+          </div>
         )}
       </AnimatePresence>
 
       {/* Modal de Confirmação de Exclusão */}
       <AnimatePresence>
         {deletingPoint && (
-          <>
+          <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 sm:p-6 md:p-10">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -1122,7 +1122,7 @@ export const MapPage: React.FC = () => {
               onClick={() => {
                 if (!isSaving) setDeletingPoint(null)
               }}
-              className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
+              className="fixed inset-0 bg-black/40 backdrop-blur-sm"
             />
 
             {/* Modal Container */}
@@ -1131,7 +1131,7 @@ export const MapPage: React.FC = () => {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: "spring", duration: 0.4 }}
-              className="fixed inset-x-4 bottom-4 md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:left-1/2 md:-translate-x-1/2 z-50 bg-white rounded-3xl md:rounded-[2.5rem] shadow-2xl p-6 md:p-8 max-w-sm w-full border border-slate-100 flex flex-col items-center text-center"
+              className="relative bg-white rounded-3xl sm:rounded-[2.5rem] shadow-2xl p-6 sm:p-8 max-w-sm w-full border border-slate-100 flex flex-col items-center text-center my-auto z-10"
             >
               <div className="w-16 h-16 bg-red-50 rounded-full flex items-center justify-center text-red-500 mb-4 shadow-inner">
                 <AlertTriangle size={32} />
@@ -1168,7 +1168,7 @@ export const MapPage: React.FC = () => {
                 </button>
               </div>
             </motion.div>
-          </>
+          </div>
         )}
       </AnimatePresence>
 

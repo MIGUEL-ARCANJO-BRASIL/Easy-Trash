@@ -37,19 +37,19 @@ export const Footer: React.FC = () => {
                 <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-[#10b981]">
                   <Mail size={16} />
                 </div>
-                contato@easylife.com
+                devmiguelarcanjo@gmail.com
               </li>
               <li className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-[#10b981]">
                   <Phone size={16} />
                 </div>
-                (92) 99999-9999
+                (92) 99479-4878
               </li>
               <li className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-[#10b981] shrink-0">
                   <MapPin size={16} />
                 </div>
-                Comunidade São Raimundo, <br />Manaus - AM
+                <br />Manaus - AM
               </li>
             </ul>
           </div>
